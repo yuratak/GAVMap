@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAVMap · Beyond a Fixed Field of View · WACV 2027</title>
+<meta name="description" content="Explore how GAVMap maps roads and locates vehicles from multiple moving drones. WACV 2027 research from EPFL.">
+<meta property="og:image" content="https://yuratak.github.io/GAVMap/flight.jpg">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="tracks.js"></script><script defer src="app.js"></script></head>
+<body id="top"><header><nav><a class="brand" href="#top"><img src="mark.svg" alt="">GAVMap</a>
+<div><a href="#demo">Demo</a><a href="#method">Method</a><a href="#comparisons">Comparisons</a><a href="#results">Results</a><a href="#videos">Videos</a><a href="#citation">Citation</a></div>
+<a class="conf" href="https://wacv.thecvf.com/"><img src="WACV-vector.svg" alt="WACV 2027"></a></nav></header>
+<main><div class="hero">
+<div class="logos"><a href="https://www.epfl.ch/"><img src="EPFL-vector.svg" alt="EPFL"></a><a href="https://www.epfl.ch/labs/luts/"><img src="LUTS-vector.svg" alt="LUTS"></a></div>
+<h1>Beyond a Fixed Field of View</h1>
+<p class="sub">Joint Map Construction and Vehicle Trajectory Extraction<br> from Multiple Moving Drones</p>
+<p class="authors"><a href="mailto:yura.tak@epfl.ch">Yura Tak</a> <span>·</span> Robert Fonod <span>·</span> Nikolas Geroliminis</p>
+<p class="aff">Urban Transport Systems Laboratory, EPFL</p>
+<div class="buttons"><a class="primary" href="paper.pdf">Paper ↗</a><a href="poster.pdf">Poster ↗</a><a href="#videos">▷ &nbsp;Video</a><a href="https://github.com/yuratak/GAVMap">GitHub ↗</a><a href="#citation">Cite</a></div>
+</div>
+<section id="demo"><div class="row"><div><small>Interactive demo &nbsp; / &nbsp; Galatsi, Greece</small><h2>Does this car move?</h2></div>
+<div class="switch" id="vehicles"><button data-id="40" aria-pressed="true">Parked car</button><button data-id="21">Moving car</button><button data-id="92">Crossing car</button></div></div>
+<div class="player">
+<div class="panels">
+<div class="pane"><video id="cam" muted playsinline preload="auto" poster="camera.jpg" src="camera.mp4" aria-label="Moving drone recording of the junction"></video><svg id="left" viewBox="0 0 320 240" aria-hidden="true"></svg><b>Moving camera</b></div>
+<div class="pane"><img src="road.webp" alt="Fixed road surface from the first proxy"><svg id="right" viewBox="0 0 320 240" aria-hidden="true"></svg><b>Road coordinates</b><output id="err"></output></div></div>
+<div class="controls"><button id="play" aria-label="Play track">▶</button><input type="range" min="0" max="73" step="1" value="0" aria-label="Observation time" id="scrub"><output id="time"></output><button id="reset" aria-label="Replay from beginning">↺</button></div></div>
+<div class="row legend"><div class="switch" id="methods"><button data-id="3" aria-pressed="true">GAVMap</button><button data-id="5">Baseline</button></div><div><i id="selected"></i><span id="estimate">GAVMap</span> &nbsp; <i></i>Hovering reference</div></div>
+<p id="explain">Watch the car beside the curb. It travels down the image as the drone flies forward. Its position on the road stays nearly fixed.</p>
+<details><summary>How to read the demo</summary><p>Each circle marks a vehicle center. The right panel shows the same observation projected into the first road proxy. Black regions exclude non-road features. The readout gives the distance to a synchronized hovering-drone observation. The reference is an independent estimate. These three examples come from the Day 2, Session 2 evaluation, sampled every four frames at 25 fps. The table below summarizes the full evaluation.</p></details>
+</section>
+<section id="method"><small>01 &nbsp; / &nbsp; Method</small><h2>One map for multiple moving cameras</h2>
+<p>Hovering drones cover a fixed area. Moving drones cover more roads, but their changing viewpoints make it difficult to locate vehicles in a common coordinate system. GAVMap uses the same transformations to build a road map and project vehicle tracks onto it.</p>
+<a href="method.png"><img class="wide" loading="lazy" src="method.png" alt="GAVMap pipeline from vehicle tracking and removal to a shared road map and trajectories"></a>
+<div class="steps"><article><h3>01 &nbsp; Align the road</h3>We track vehicles and remove them from a second copy of the imagery. We select representative frames, called proxies, and match features on the road.</article><article><h3>02 &nbsp; Limit drift with GPS</h3>We align overlapping groups of proxies. Soft constraints from the drone’s GPS limit the registration errors that accumulate along the route.</article><article><h3>03 &nbsp; Refine with vehicles</h3>When two proxies share a vehicle observation, its projected positions should agree. We refine the transformations to reduce that disagreement.</article></div></section>
+<section id="comparisons"><small>02 &nbsp; / &nbsp; Comparisons</small><h2>Which features guide alignment?</h2>
+<h3>Ground-Aware Proxy Registration (GPR)</h3><p>Drag the divider to see which matches remain when we exclude rooftops and other elevated features that shift relative to the road.</p>
+<div class="compare"><img src="gpr2.jpg" alt="Road-only matches" loading="lazy"><img src="gpr1.jpg" alt="Unrestricted matches" loading="lazy"><s></s><input type="range" aria-label="Fraction showing unrestricted matches" value="48"></div>
+<div class="row caption"><span>All matches</span><span>Road matches only</span></div>
+<h3>Vehicle-Anchored Refinement (VAR)</h3><p>Compare the road edges where different drone views meet. Shared vehicle observations help align the overlapping maps.</p>
+<div class="switch" id="sites"><button data-id="0" aria-pressed="true">Plaza</button><button data-id="1">Boulevard</button><button data-id="2">Junction</button></div>
+<div class="compare" id="var"><img src="var02.jpg" alt="With cross-drone refinement" loading="lazy"><img src="var01.jpg" alt="Without cross-drone refinement" loading="lazy"><s></s><input type="range" aria-label="Fraction without cross-drone refinement" value="48"></div>
+<div class="row caption"><span>Without cross-drone VAR</span><span>With cross-drone VAR</span></div></section>
+<section id="results"><small>03 &nbsp; / &nbsp; Results</small><h2>How close are the tracks to the reference?</h2>
+<p>Across 232 paired trajectory segments, GAVMap reduced median average displacement error by <strong>70.0%</strong> compared with the two-stage baseline. The evaluation uses 13,457 synchronized observations, including 132 stationary segments for drift analysis.</p>
+<table><thead><tr><th>Method</th><th>ADE ↓</th><th>RJ ↓</th><th>SRD ↓</th></tr></thead><tbody>
+<tr><td>Two-stage baseline</td><td>1.631</td><td>0.455</td><td>3.058</td></tr>
+<tr><td>Without GPR or VAR</td><td>48.050</td><td>3.401</td><td>38.032</td></tr>
+<tr><td>GPR only</td><td>0.528</td><td>0.090</td><td><b>0.401</b></td></tr>
+<tr><td>VAR only</td><td>1.058</td><td>0.249</td><td>0.690</td></tr>
+<tr><td>GPR + VAR</td><td><b>0.490</b></td><td><b>0.087</b></td><td>0.460</td></tr></tbody></table>
+<p class="note">Medians in metres. Lower is better. ADE measures average displacement error, RJ measures residual jitter and SRD measures stationary residual drift. GPR alone gave the lowest stationary drift.</p></section>
+<section id="videos"><small>04 &nbsp; / &nbsp; Videos</small><h2>From four drones to a road network</h2><p>Four moving drones surveyed 8.07 km of roads in Galatsi over two days. We extracted 19,751 vehicle trajectories. The same map lets us locate parked vehicles along the curb.</p>
+<div class="media"><article><h3>Multi-drone tracking</h3><video controls playsinline preload="none" poster="flight.jpg" src="flight.mp4" aria-label="Four drone views aligned on the road map"></video><a href="flight.mp4" download>Download tracking video ↓</a></article><article><h3>On-street parking</h3><video controls playsinline preload="none" poster="parking.jpg" src="parking.mp4" aria-label="Parking observations across four drone views"></video><a href="parking.mp4" download>Download parking video ↓</a></article></div>
+<h3>Four-minute presentation</h3><video controls playsinline preload="none" poster="talk.jpg" src="talk.mp4" aria-label="Silent presentation of the WACV paper"></video>
+<p class="note"><a href="talk.mp4" download>Download silent slides ↓</a> &nbsp; · &nbsp; <a href="poster.pdf">View the conference poster ↗</a></p></section>
+<section id="citation"><small>05 &nbsp; / &nbsp; Citation</small><div class="row"><h2>Cite GAVMap</h2><div class="buttons"><button id="copy">Copy BibTeX</button><a download href="citation.bib">.bib ↓</a></div></div><pre>@inproceedings{tak2027gavmap,
+  title = {Beyond a Fixed Field of View: Joint Map Construction and
+           Vehicle Trajectory Extraction from Multiple Moving Drones},
+  author = {Tak, Yura and Fonod, Robert and Geroliminis, Nikolas},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference
+               on Applications of Computer Vision},
+  year = {2027},
+  url = {https://yuratak.github.io/GAVMap/}
+}
+</pre>
+<p>The <a href="https://github.com/yuratak/GAVMap">GitHub repository</a> hosts the conference materials. The research implementation will follow separately.</p></section>
+<footer><a href="mailto:yura.tak@epfl.ch">Yura Tak · EPFL</a><a href="#top">Back to top ↑</a></footer></main></body></html>
