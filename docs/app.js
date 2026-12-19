@@ -16,9 +16,11 @@ function switcher(name, action){
     }
   })
 }
+let frameIndex=0, animation=0
 const end = () => series.at(-1)[0]/25
 function draw(){
-  const i = Math.min(series.length-1, Math.round(camera.currentTime*25/4))
+  const i=frameIndex
+  camera.style.transform="translate("+(-10*(i%10))+"%,"+(-12.5*Math.floor(i/10))+"%)"
   const point = series[i]
   slider.value = i
   $('#time').textContent = (point[0]/25).toFixed(2)+' / '+end().toFixed(2)+' s'
@@ -35,21 +37,29 @@ function draw(){
   $('#left').innerHTML = path(1,color,10)
   $('#right').innerHTML = path(7,'#00cf91',5)+path(method,color,10)
 }
-function seek(i){camera.currentTime=series[i][0]/25;draw()}
-function tick(){
-  if(camera.paused)return
-  if(camera.currentTime>=end()){camera.pause();seek(series.length-1);return}
-  draw();requestAnimationFrame(tick)
+function seek(i){frameIndex=i;draw()}
+function pause(){
+  cancelAnimationFrame(animation);animation=0
+  play.textContent='▶';play.setAttribute('aria-label','Play track')
 }
-function start(){if(camera.currentTime>=end())seek(0);camera.play().catch(()=>{camera.controls=true})}
-camera.onplay=()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause track');tick()}
-camera.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label','Play track')}
-camera.onseeked=draw
-play.onclick=()=>camera.paused?start():camera.pause()
+function start(){
+  pause()
+  if(frameIndex>=series.length-1)seek(0)
+  const origin=performance.now()-frameIndex*160
+  function tick(now){
+    const i=Math.min(series.length-1,Math.max(0,Math.floor((now-origin)/160)))
+    if(i!==frameIndex)seek(i)
+    if(i===series.length-1){pause();return}
+    animation=requestAnimationFrame(tick)
+  }
+  play.textContent='Ⅱ';play.setAttribute('aria-label','Pause track')
+  animation=requestAnimationFrame(tick)
+}
+play.onclick=()=>animation?pause():start()
 $('#reset').onclick=()=>{seek(0);start()}
-slider.oninput=()=>{camera.pause();seek(+slider.value)}
+slider.oninput=()=>{pause();seek(+slider.value)}
 switcher('#vehicles',id=>{
-  camera.pause();series=tracks[id];slider.max=series.length-1;seek(0)
+  pause();series=tracks[id];slider.max=series.length-1;seek(0)
   $('#explain').textContent=descriptions[id]
 })
 switcher('#methods',id=>{method=id;draw()})

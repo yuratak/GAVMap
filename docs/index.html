@@ -4,8 +4,8 @@
 <title>GAVMap · Beyond a Fixed Field of View · WACV 2027</title>
 <meta name="description" content="Explore how GAVMap maps roads and locates vehicles from multiple moving drones. WACV 2027 research from EPFL.">
 <meta property="og:image" content="https://yuratak.github.io/GAVMap/flight.jpg">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
-<script defer src="tracks.js"></script><script defer src="app.js"></script></head>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=2">
+<script defer src="tracks.js"></script><script defer src="app.js?v=2"></script></head>
 <body id="top"><header><nav><a class="brand" href="#top"><img src="mark.svg" alt="">GAVMap</a>
 <div><a href="#demo">Demo</a><a href="#method">Method</a><a href="#comparisons">Comparisons</a><a href="#results">Results</a><a href="#videos">Videos</a><a href="#citation">Citation</a></div>
 <a class="conf" href="https://wacv.thecvf.com/"><img src="WACV-vector.svg" alt="WACV 2027"></a></nav></header>
@@ -21,7 +21,7 @@
 <div class="switch" id="vehicles"><button data-id="40" aria-pressed="true">Parked car</button><button data-id="21">Moving car</button><button data-id="92">Crossing car</button></div></div>
 <div class="player">
 <div class="panels">
-<div class="pane"><video id="cam" muted playsinline preload="auto" poster="camera.jpg" src="camera.mp4" aria-label="Moving drone recording of the junction"></video><svg id="left" viewBox="0 0 320 240" aria-hidden="true"></svg><b>Moving camera</b></div>
+<div class="pane"><img id="cam" src="observations.webp" alt="Moving drone recording of the junction"><svg id="left" viewBox="0 0 320 240" aria-hidden="true"></svg><b>Moving camera</b></div>
 <div class="pane"><img src="road.webp" alt="Fixed road surface from the first proxy"><svg id="right" viewBox="0 0 320 240" aria-hidden="true"></svg><b>Road coordinates</b><output id="err"></output></div></div>
 <div class="controls"><button id="play" aria-label="Play track">▶</button><input type="range" min="0" max="73" step="1" value="0" aria-label="Observation time" id="scrub"><output id="time"></output><button id="reset" aria-label="Replay from beginning">↺</button></div></div>
 <div class="row legend"><div class="switch" id="methods"><button data-id="3" aria-pressed="true">GAVMap</button><button data-id="5">Baseline</button></div><div><i id="selected"></i><span id="estimate">GAVMap</span> &nbsp; <i></i>Hovering reference</div></div>
