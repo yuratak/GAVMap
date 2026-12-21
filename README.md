@@ -5,7 +5,7 @@
 Yura Tak, Robert Fonod and Nikolas Geroliminis  
 Urban Transport Systems Laboratory (LUTS), EPFL
 
-[Project page](https://yuratak.github.io/GAVMap/) · [Interactive demo](https://yuratak.github.io/GAVMap/#demo) · [Poster](https://yuratak.github.io/GAVMap/poster.pdf) · [Videos](https://yuratak.github.io/GAVMap/#videos)
+[Project page](https://yuratak.github.io/GAVMap/) · [Interactive demo](https://yuratak.github.io/GAVMap/#demo) · [Poster](https://yuratak.github.io/GAVMap/GAVMap-WACV2027-poster.png) · [Videos](https://yuratak.github.io/GAVMap/#videos)
 
 GAVMap uses a shared set of transformations to assemble a road map and locate vehicles observed by multiple moving drones. Road features, drone GPS and shared vehicle observations constrain the alignment.
 
